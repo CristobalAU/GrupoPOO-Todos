@@ -1,5 +1,11 @@
 package cl.alltogether;
 
+import cl.alltogether.modelo.Evento;
+import cl.alltogether.modelo.Solicitud;
+import cl.alltogether.modelo.Usuario;
+import cl.alltogether.repositorio.Repositorio;
+import cl.alltogether.servicio.Servicio;
+
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
@@ -49,7 +55,7 @@ public class Main {
         p.add(boton("Enviar solicitud",()->{try{servicio.crear(actual,(String)tipo.getSelectedItem(),descripcion.getText(),(String)prioridad.getSelectedItem());JOptionPane.showMessageDialog(ventana,"Solicitud creada.");inicioUsuario();}catch(Exception e){error(e);}}));
         p.add(Box.createVerticalStrut(10));p.add(boton("Volver",this::inicioUsuario));mostrar(p);
     }
-    private void solicitudes(){JPanel p=formulario("Solicitudes");java.util.List<Solicitud> lista=servicio.visibles(actual);DefaultTableModel modelo=new DefaultTableModel(new String[]{"ID","Tipo","Prioridad","Estado","Fecha"},0){@Override public boolean isCellEditable(int r,int c){return false;}};
+    private void solicitudes(){JPanel p=formulario("Solicitudes");java.util.List<Solicitud> lista=servicio.visibles(actual);DefaultTableModel modelo=new DefaultTableModel(new String[]{"ID","Tipo","Prioridad","Estado","Fecha"},0){@Override public boolean isCellEditable(int r, int c){return false;}};
         for(Solicitud s:lista)modelo.addRow(new Object[]{s.id,s.tipo,s.prioridad,s.estado,s.creada});JTable tabla=new JTable(modelo);tabla.setRowHeight(27);tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);JScrollPane sc=new JScrollPane(tabla);p.add(sc);p.add(Box.createVerticalStrut(10));
         p.add(boton("Ver detalle e historial",()->{int i=tabla.getSelectedRow();if(i<0){JOptionPane.showMessageDialog(ventana,"Selecciona una solicitud.");return;}Solicitud s=lista.get(tabla.convertRowIndexToModel(i));detalle(s);}));
         p.add(Box.createVerticalStrut(10));p.add(boton("Volver",this::inicioUsuario));mostrar(p);

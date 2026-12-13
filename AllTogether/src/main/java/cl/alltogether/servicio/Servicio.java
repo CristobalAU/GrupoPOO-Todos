@@ -1,4 +1,9 @@
-package cl.alltogether;
+package cl.alltogether.servicio;
+
+import cl.alltogether.modelo.Evento;
+import cl.alltogether.modelo.Solicitud;
+import cl.alltogether.modelo.Usuario;
+import cl.alltogether.repositorio.Repositorio;
 
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
@@ -20,7 +25,7 @@ public class Servicio {
             return Base64.getEncoder().encodeToString(h);
         } catch(Exception e){throw new IllegalStateException(e);} finally {spec.clearPassword();}
     }
-    public Usuario registrar(String nombre,String correo,char[] clave,String rol) {
+    public Usuario registrar(String nombre, String correo, char[] clave, String rol) {
         nombre=nombre.trim(); correo=correo.trim().toLowerCase(Locale.ROOT);
         if(nombre.isBlank()||!correo.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) throw new IllegalArgumentException("Ingresa nombre y correo válidos.");
         if(clave.length<8) throw new IllegalArgumentException("La contraseña debe tener al menos 8 caracteres.");
@@ -46,7 +51,7 @@ public class Servicio {
         familiar.cuidadorId=cuidador.id;
         repo.guardarUsuarios();
     }
-    public Solicitud crear(Usuario familiar,String tipo,String descripcion,String prioridad) {
+    public Solicitud crear(Usuario familiar, String tipo, String descripcion, String prioridad) {
         if(!familiar.rol.equals("Familiar")) throw new IllegalArgumentException("Solo familiares crean solicitudes.");
         if(familiar.cuidadorId==null) throw new IllegalArgumentException("Primero vincula un cuidador.");
         if(descripcion.trim().isBlank()) throw new IllegalArgumentException("Escribe una descripción.");

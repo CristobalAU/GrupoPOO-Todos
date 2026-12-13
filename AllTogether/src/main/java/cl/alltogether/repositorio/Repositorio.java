@@ -1,5 +1,8 @@
-package cl.alltogether;
+package cl.alltogether.repositorio;
 
+import cl.alltogether.modelo.Evento;
+import cl.alltogether.modelo.Solicitud;
+import cl.alltogether.modelo.Usuario;
 import com.google.gson.*;
 import com.google.gson.reflect.TypeToken;
 import java.io.*;

@@ -1,4 +1,4 @@
-package cl.alltogether;
+package cl.alltogether.modelo;
 
 public class Usuario {
     public int id;
