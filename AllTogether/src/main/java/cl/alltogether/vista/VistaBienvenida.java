@@ -2,12 +2,17 @@ package cl.alltogether.vista;
 
 import javax.swing.*;
 
+/**
+ * Vista inicial de bienvenida con acceso a inicio de sesión y registro.
+ */
 public class VistaBienvenida extends VistaBase {
 
-    // los botones estan expuestos, para que el controlador los use después
-    public JButton botonLogin;
-    public JButton botonRegistro;
+    private final JButton botonLogin;
+    private final JButton botonRegistro;
 
+    /**
+     * Construye los controles de la pantalla de bienvenida.
+     */
     public VistaBienvenida() {
         add(Box.createVerticalGlue());
         add(crearTitulo("ALL TOGETHER"));
@@ -20,5 +25,13 @@ public class VistaBienvenida extends VistaBase {
         add(Box.createVerticalStrut(12));
         add(botonRegistro);
         add(Box.createVerticalGlue());
+    }
+
+    public JButton getBotonLogin() {
+        return botonLogin;
+    }
+
+    public JButton getBotonRegistro() {
+        return botonRegistro;
     }
 }

@@ -3,41 +3,76 @@ package cl.alltogether.vista;
 import javax.swing.*;
 import java.awt.*;
 
-// Esta clase extiende de JPanel. Todas nuestras vistas heredarán de esta clase abstrapta
-public class VistaBase extends JPanel {
-    protected final Color azul = new Color(35, 91, 164);
+/**
+ * Clase base abstracta para todas las vistas (paneles) de la aplicación.
+ * Define el estilo visual común y utilidades reutilizables de construcción de interfaz.
+ */
+public abstract class VistaBase extends JPanel {
 
-    public VistaBase() {
-        // Configuramos el panel principal
+    private static final Color COLOR_TITULO = new Color(35, 91, 164);
+
+    /**
+     * Inicializa el diseño vertical, márgenes y color de fondo del panel.
+     */
+    protected VistaBase() {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBorder(BorderFactory.createEmptyBorder(25, 35, 25, 35));
         setBackground(Color.WHITE);
     }
 
-    // Métodos de utilidad heredables
+    /**
+     * Crea una etiqueta de título centrada con el formato estándar de la aplicación.
+     *
+     * @param texto texto del título a mostrar
+     * @return etiqueta configurada
+     */
     protected JLabel crearTitulo(String texto) {
-        JLabel l = new JLabel(texto);
-        l.setFont(new Font("SansSerif", Font.BOLD, 23));
-        l.setForeground(azul);
-        l.setAlignmentX(Component.CENTER_ALIGNMENT);
-        return l;
+        JLabel etiqueta = new JLabel(texto);
+        etiqueta.setFont(new Font("SansSerif", Font.BOLD, 23));
+        etiqueta.setForeground(COLOR_TITULO);
+        etiqueta.setAlignmentX(Component.CENTER_ALIGNMENT);
+        return etiqueta;
     }
 
+    /**
+     * Crea un botón centrado con el formato estándar de la aplicación.
+     *
+     * @param texto texto visible del botón
+     * @return botón configurado
+     */
     protected JButton crearBoton(String texto) {
-        JButton b = new JButton(texto);
-        b.setFont(new Font("SansSerif", Font.PLAIN, 16));
-        b.setMaximumSize(new Dimension(380, 44));
-        b.setAlignmentX(Component.CENTER_ALIGNMENT);
-        return b;
+        JButton boton = new JButton(texto);
+        boton.setFont(new Font("SansSerif", Font.PLAIN, 16));
+        boton.setMaximumSize(new Dimension(380, 44));
+        boton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        return boton;
     }
 
+    /**
+     * Agrega una etiqueta y un componente de entrada con altura y espaciado estándar.
+     *
+     * @param etiqueta texto descriptivo del campo
+     * @param componente componente Swing a incorporar
+     */
     protected void agregarCampo(String etiqueta, JComponent componente) {
-        JLabel l = new JLabel(etiqueta);
-        l.setAlignmentX(Component.LEFT_ALIGNMENT);
-        add(l);
-        componente.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
+        agregarCampo(etiqueta, componente, 32, 9);
+    }
+
+    /**
+     * Agrega una etiqueta y un componente de entrada especificando altura máxima y espaciado inferior.
+     *
+     * @param etiqueta texto descriptivo del campo
+     * @param componente componente Swing a incorporar
+     * @param alturaMaxima altura máxima permitida en píxeles
+     * @param espacioInferior separación vertical inferior en píxeles
+     */
+    protected void agregarCampo(String etiqueta, JComponent componente, int alturaMaxima, int espacioInferior) {
+        JLabel label = new JLabel(etiqueta);
+        label.setAlignmentX(Component.LEFT_ALIGNMENT);
+        add(label);
+        componente.setMaximumSize(new Dimension(Integer.MAX_VALUE, alturaMaxima));
         componente.setAlignmentX(Component.LEFT_ALIGNMENT);
         add(componente);
-        add(Box.createVerticalStrut(9));
+        add(Box.createVerticalStrut(espacioInferior));
     }
 }
