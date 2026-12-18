@@ -1,5 +1,10 @@
 package cl.alltogether;
 
+import cl.alltogether.modelo.Evento;
+import cl.alltogether.modelo.Solicitud;
+import cl.alltogether.modelo.Usuario;
+import cl.alltogether.repositorio.Repositorio;
+import cl.alltogether.servicio.Servicio;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
