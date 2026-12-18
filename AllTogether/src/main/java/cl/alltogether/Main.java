@@ -5,64 +5,246 @@ import cl.alltogether.modelo.Solicitud;
 import cl.alltogether.modelo.Usuario;
 import cl.alltogether.repositorio.Repositorio;
 import cl.alltogether.servicio.Servicio;
+import cl.alltogether.vista.*;
 
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
-import java.awt.*;
-import java.util.*;
+import java.util.Arrays;
+import java.util.List;
 
 public class Main {
-    private final Servicio servicio=new Servicio(new Repositorio());
-    private final JFrame ventana=new JFrame("All Together");
+
+    private static final String VISTA_BIENVENIDA = "BIENVENIDA";
+    private static final String VISTA_LOGIN = "LOGIN";
+    private static final String VISTA_REGISTRO = "REGISTRO";
+    private static final String VISTA_INICIO = "INICIO";
+    private static final String VISTA_NUEVA_SOLICITUD = "NUEVA_SOLICITUD";
+    private static final String VISTA_SOLICITUDES = "SOLICITUDES";
+    private static final String VISTA_DETALLE = "DETALLE";
+
+    private final Servicio servicio = new Servicio(new Repositorio());
+    private final VentanaPrincipal ventana = new VentanaPrincipal();
+
+    private final VistaBienvenida vistaBienvenida = new VistaBienvenida();
+    private final VistaLogin vistaLogin = new VistaLogin();
+    private final VistaRegistro vistaRegistro = new VistaRegistro();
+    private final VistaInicioUsuario vistaInicio = new VistaInicioUsuario();
+    private final VistaNuevaSolicitud vistaNuevaSolicitud = new VistaNuevaSolicitud();
+    private final VistaSolicitudes vistaSolicitudes = new VistaSolicitudes();
+    private final VistaDetalleSolicitud vistaDetalle = new VistaDetalleSolicitud();
+
     private Usuario actual;
-    private final Color azul=new Color(35,91,164);
-    public static void main(String[] args) { SwingUtilities.invokeLater(()->{
-        try {new Main().iniciar();} catch(Exception e){JOptionPane.showMessageDialog(null,e.getMessage(),"Error al iniciar",JOptionPane.ERROR_MESSAGE);}
-    });}
-    private void iniciar(){ventana.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);ventana.setSize(750,530);ventana.setMinimumSize(new Dimension(630,450));ventana.setLocationRelativeTo(null);bienvenida();ventana.setVisible(true);}
-    private JPanel panel(){JPanel p=new JPanel();p.setBorder(BorderFactory.createEmptyBorder(25,35,25,35));p.setLayout(new BoxLayout(p,BoxLayout.Y_AXIS));p.setBackground(Color.WHITE);return p;}
-    private JLabel titulo(String texto){JLabel l=new JLabel(texto);l.setFont(new Font("SansSerif",Font.BOLD,23));l.setForeground(azul);l.setAlignmentX(Component.CENTER_ALIGNMENT);return l;}
-    private JButton boton(String texto,Runnable accion){JButton b=new JButton(texto);b.setFont(new Font("SansSerif",Font.PLAIN,16));b.setMaximumSize(new Dimension(380,44));b.setAlignmentX(Component.CENTER_ALIGNMENT);b.addActionListener(e->accion.run());return b;}
-    private void mostrar(JPanel p){ventana.setContentPane(p);ventana.revalidate();ventana.repaint();}
-    private void error(Exception ex){JOptionPane.showMessageDialog(ventana,ex.getMessage(),"Aviso",JOptionPane.WARNING_MESSAGE);}
-    private void bienvenida(){JPanel p=panel();p.add(Box.createVerticalGlue());p.add(titulo("ALL TOGETHER"));p.add(Box.createVerticalStrut(18));p.add(boton("Iniciar sesión",this::login));p.add(Box.createVerticalStrut(12));p.add(boton("Registrarse",this::registro));p.add(Box.createVerticalGlue());mostrar(p);}
-    private JPanel formulario(String nombre){JPanel p=panel();p.add(titulo(nombre));p.add(Box.createVerticalStrut(18));return p;}
-    private void campo(JPanel p,String etiqueta,JComponent c){JLabel l=new JLabel(etiqueta);l.setAlignmentX(Component.LEFT_ALIGNMENT);p.add(l);c.setMaximumSize(new Dimension(Integer.MAX_VALUE,32));c.setAlignmentX(Component.LEFT_ALIGNMENT);p.add(c);p.add(Box.createVerticalStrut(9));}
-    private void registro(){JPanel p=formulario("Crear cuenta");JTextField nombre=new JTextField(),correo=new JTextField();JPasswordField clave=new JPasswordField(),confirmar=new JPasswordField();JComboBox<String> rol=new JComboBox<>(new String[]{"Familiar","Cuidador"});
-        campo(p,"Nombre completo",nombre);campo(p,"Correo electrónico",correo);campo(p,"Contraseña (mínimo 8 caracteres)",clave);campo(p,"Confirmar contraseña",confirmar);campo(p,"Tipo de cuenta",rol);
-        p.add(boton("Crear cuenta",()->{char[] a=clave.getPassword(),b=confirmar.getPassword();try{
-            if(!Arrays.equals(a,b))throw new IllegalArgumentException("Las contraseñas no coinciden.");
-            Usuario u=servicio.registrar(nombre.getText(),correo.getText(),a,(String)rol.getSelectedItem());
-            JOptionPane.showMessageDialog(ventana,"Cuenta creada. "+(u.rol.equals("Cuidador")?"Tu código de vinculación es: "+u.codigoVinculacion:"Ya puedes iniciar sesión."));login();
-        }catch(Exception ex){error(ex);}finally{Arrays.fill(a,'\0');Arrays.fill(b,'\0');}}));
-        p.add(Box.createVerticalStrut(10));p.add(boton("Volver",this::bienvenida));mostrar(p);
+    private Solicitud solicitudSeleccionada;
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            try {
+                new Main().iniciar();
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(null, e.getMessage(), "Error al iniciar", JOptionPane.ERROR_MESSAGE);
+            }
+        });
     }
-    private void login(){JPanel p=formulario("Iniciar sesión");JTextField correo=new JTextField();JPasswordField clave=new JPasswordField();campo(p,"Correo electrónico",correo);campo(p,"Contraseña",clave);
-        p.add(boton("Ingresar",()->{char[] a=clave.getPassword();try{actual=servicio.entrar(correo.getText(),a);inicioUsuario();}catch(Exception ex){error(ex);}finally{Arrays.fill(a,'\0');}}));
-        p.add(Box.createVerticalStrut(12));p.add(boton("Crear cuenta",this::registro));p.add(boton("Volver",this::bienvenida));mostrar(p);
+
+    private void iniciar() {
+        registrarVistas();
+        configurarEventosBienvenida();
+        configurarEventosLogin();
+        configurarEventosRegistro();
+        configurarEventosInicio();
+        configurarEventosNuevaSolicitud();
+        configurarEventosSolicitudes();
+        configurarEventosDetalle();
+
+        ventana.mostrarVista(VISTA_BIENVENIDA);
+        ventana.mostrarVentana();
     }
-    private void inicioUsuario(){JPanel p=formulario("Hola, "+actual.nombre);JLabel rol=new JLabel("Rol: "+actual.rol);rol.setAlignmentX(Component.CENTER_ALIGNMENT);p.add(rol);p.add(Box.createVerticalStrut(20));
-        if(actual.rol.equals("Familiar")){
-            p.add(boton("Vincular cuidador",this::vincular));p.add(Box.createVerticalStrut(10));p.add(boton("Crear solicitud",this::nuevaSolicitud));
-        }else{
-            JLabel codigo=new JLabel("Tu código para familiares: "+actual.codigoVinculacion);codigo.setAlignmentX(Component.CENTER_ALIGNMENT);p.add(codigo);p.add(Box.createVerticalStrut(12));
-        }
-        p.add(Box.createVerticalStrut(10));p.add(boton("Ver solicitudes e historial",this::solicitudes));p.add(Box.createVerticalStrut(15));p.add(boton("Cerrar sesión",()->{actual=null;bienvenida();}));mostrar(p);
+
+    private void registrarVistas() {
+        ventana.agregarVista(VISTA_BIENVENIDA, vistaBienvenida);
+        ventana.agregarVista(VISTA_LOGIN, vistaLogin);
+        ventana.agregarVista(VISTA_REGISTRO, vistaRegistro);
+        ventana.agregarVista(VISTA_INICIO, vistaInicio);
+        ventana.agregarVista(VISTA_NUEVA_SOLICITUD, vistaNuevaSolicitud);
+        ventana.agregarVista(VISTA_SOLICITUDES, vistaSolicitudes);
+        ventana.agregarVista(VISTA_DETALLE, vistaDetalle);
     }
-    private void vincular(){String codigo=JOptionPane.showInputDialog(ventana,"Introduce el código de 6 dígitos del cuidador:");if(codigo==null)return;try{servicio.vincular(actual,codigo);JOptionPane.showMessageDialog(ventana,"Cuidador vinculado.");}catch(Exception e){error(e);}}
-    private void nuevaSolicitud(){JPanel p=formulario("Nueva solicitud");JComboBox<String> tipo=new JComboBox<>(new String[]{"Compras","Medicamentos","Transporte","Compañía","Otros"});JTextArea descripcion=new JTextArea(5,35);descripcion.setLineWrap(true);descripcion.setWrapStyleWord(true);JComboBox<String> prioridad=new JComboBox<>(new String[]{"Baja","Media","Alta"});
-        campo(p,"Tipo de ayuda",tipo);JLabel l=new JLabel("Descripción");l.setAlignmentX(Component.LEFT_ALIGNMENT);p.add(l);JScrollPane scroll=new JScrollPane(descripcion);scroll.setMaximumSize(new Dimension(Integer.MAX_VALUE,130));p.add(scroll);p.add(Box.createVerticalStrut(12));campo(p,"Prioridad",prioridad);
-        p.add(boton("Enviar solicitud",()->{try{servicio.crear(actual,(String)tipo.getSelectedItem(),descripcion.getText(),(String)prioridad.getSelectedItem());JOptionPane.showMessageDialog(ventana,"Solicitud creada.");inicioUsuario();}catch(Exception e){error(e);}}));
-        p.add(Box.createVerticalStrut(10));p.add(boton("Volver",this::inicioUsuario));mostrar(p);
+
+    // ===================== BIENVENIDA =====================
+
+    private void configurarEventosBienvenida() {
+        vistaBienvenida.getBotonLogin().addActionListener(e -> irALogin());
+        vistaBienvenida.getBotonRegistro().addActionListener(e -> irARegistro());
     }
-    private void solicitudes(){JPanel p=formulario("Solicitudes");java.util.List<Solicitud> lista=servicio.visibles(actual);DefaultTableModel modelo=new DefaultTableModel(new String[]{"ID","Tipo","Prioridad","Estado","Fecha"},0){@Override public boolean isCellEditable(int r, int c){return false;}};
-        for(Solicitud s:lista)modelo.addRow(new Object[]{s.id,s.tipo,s.prioridad,s.estado,s.creada});JTable tabla=new JTable(modelo);tabla.setRowHeight(27);tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);JScrollPane sc=new JScrollPane(tabla);p.add(sc);p.add(Box.createVerticalStrut(10));
-        p.add(boton("Ver detalle e historial",()->{int i=tabla.getSelectedRow();if(i<0){JOptionPane.showMessageDialog(ventana,"Selecciona una solicitud.");return;}Solicitud s=lista.get(tabla.convertRowIndexToModel(i));detalle(s);}));
-        p.add(Box.createVerticalStrut(10));p.add(boton("Volver",this::inicioUsuario));mostrar(p);
+
+    // ===================== LOGIN =====================
+
+    private void configurarEventosLogin() {
+        vistaLogin.getBotonIngresar().addActionListener(e -> {
+            char[] clave = vistaLogin.getClave();
+            try {
+                actual = servicio.entrar(vistaLogin.getCorreo(), clave);
+                vistaLogin.limpiarCampos();
+                irAInicio();
+            } catch (Exception ex) {
+                ventana.mostrarError(ex.getMessage());
+            } finally {
+                Arrays.fill(clave, '\0');
+            }
+        });
+
+        vistaLogin.getBotonIrARegistro().addActionListener(e -> irARegistro());
+        vistaLogin.getBotonVolver().addActionListener(e -> ventana.mostrarVista(VISTA_BIENVENIDA));
     }
-    private void detalle(Solicitud s){JPanel p=formulario("Solicitud #"+s.id);JTextArea info=new JTextArea("Tipo: "+s.tipo+"\nDescripción: "+s.descripcion+"\nPrioridad: "+s.prioridad+"\nEstado: "+s.estado+"\nCreada: "+s.creada+"\nÚltima actualización: "+s.actualizada);info.setEditable(false);info.setLineWrap(true);info.setWrapStyleWord(true);p.add(new JScrollPane(info));p.add(Box.createVerticalStrut(10));
-        StringBuilder eventos=new StringBuilder("HISTORIAL\n");for(Evento e:servicio.historial(actual,s))eventos.append(e.fecha).append(" - ").append(e.accion).append("\n");JTextArea historia=new JTextArea(eventos.toString(),6,30);historia.setEditable(false);p.add(new JScrollPane(historia));p.add(Box.createVerticalStrut(10));
-        if(actual.rol.equals("Cuidador")&&!s.estado.equals("Atendida")){String siguiente=s.estado.equals("Pendiente")?"Recibida":"Atendida";p.add(boton("Marcar como "+siguiente,()->{try{servicio.cambiarEstado(actual,s,siguiente);detalle(s);}catch(Exception e){error(e);}}));p.add(Box.createVerticalStrut(10));}
-        p.add(boton("Volver a solicitudes",this::solicitudes));mostrar(p);
+
+    // ===================== REGISTRO =====================
+
+    private void configurarEventosRegistro() {
+        vistaRegistro.getBotonCrearCuenta().addActionListener(e -> {
+            char[] clave = vistaRegistro.getClave();
+            char[] confirmar = vistaRegistro.getConfirmarClave();
+            try {
+                if (!Arrays.equals(clave, confirmar)) {
+                    throw new IllegalArgumentException("Las contraseñas no coinciden.");
+                }
+                Usuario u = servicio.registrar(
+                        vistaRegistro.getNombre(),
+                        vistaRegistro.getCorreo(),
+                        clave,
+                        vistaRegistro.getRolSeleccionado()
+                );
+                String mensaje = "Cuenta creada. " + ("Cuidador".equals(u.rol)
+                        ? "Tu código de vinculación es: " + u.codigoVinculacion
+                        : "Ya puedes iniciar sesión.");
+                ventana.mostrarMensaje(mensaje);
+                vistaRegistro.limpiarCampos();
+                irALogin();
+            } catch (Exception ex) {
+                ventana.mostrarError(ex.getMessage());
+            } finally {
+                Arrays.fill(clave, '\0');
+                Arrays.fill(confirmar, '\0');
+            }
+        });
+
+        vistaRegistro.getBotonVolver().addActionListener(e -> {
+            vistaRegistro.limpiarCampos();
+            ventana.mostrarVista(VISTA_BIENVENIDA);
+        });
+    }
+
+    // ===================== INICIO USUARIO =====================
+
+    private void configurarEventosInicio() {
+        vistaInicio.getBotonVincular().addActionListener(e -> {
+            String codigo = ventana.pedirEntrada("Introduce el código de 6 dígitos del cuidador:");
+            if (codigo == null) {
+                return;
+            }
+            try {
+                servicio.vincular(actual, codigo);
+                ventana.mostrarMensaje("Cuidador vinculado.");
+            } catch (Exception ex) {
+                ventana.mostrarError(ex.getMessage());
+            }
+        });
+
+        vistaInicio.getBotonCrearSolicitud().addActionListener(e -> {
+            vistaNuevaSolicitud.limpiarCampos();
+            ventana.mostrarVista(VISTA_NUEVA_SOLICITUD);
+        });
+
+        vistaInicio.getBotonVerSolicitudes().addActionListener(e -> irASolicitudes());
+
+        vistaInicio.getBotonCerrarSesion().addActionListener(e -> {
+            actual = null;
+            ventana.mostrarVista(VISTA_BIENVENIDA);
+        });
+    }
+
+    // ===================== NUEVA SOLICITUD =====================
+
+    private void configurarEventosNuevaSolicitud() {
+        vistaNuevaSolicitud.getBotonEnviar().addActionListener(e -> {
+            try {
+                servicio.crear(
+                        actual,
+                        vistaNuevaSolicitud.getTipoSeleccionado(),
+                        vistaNuevaSolicitud.getDescripcion(),
+                        vistaNuevaSolicitud.getPrioridadSeleccionada()
+                );
+                ventana.mostrarMensaje("Solicitud creada.");
+                vistaNuevaSolicitud.limpiarCampos();
+                irAInicio();
+            } catch (Exception ex) {
+                ventana.mostrarError(ex.getMessage());
+            }
+        });
+
+        vistaNuevaSolicitud.getBotonVolver().addActionListener(e -> irAInicio());
+    }
+
+    // ===================== LISTADO DE SOLICITUDES =====================
+
+    private void configurarEventosSolicitudes() {
+        vistaSolicitudes.getBotonVerDetalle().addActionListener(e -> {
+            Solicitud seleccionada = vistaSolicitudes.obtenerSolicitudSeleccionada();
+            if (seleccionada == null) {
+                ventana.mostrarMensaje("Selecciona una solicitud.");
+                return;
+            }
+            mostrarDetalle(seleccionada);
+        });
+
+        vistaSolicitudes.getBotonVolver().addActionListener(e -> irAInicio());
+    }
+
+    // ===================== DETALLE DE SOLICITUD =====================
+
+    private void configurarEventosDetalle() {
+        vistaDetalle.getBotonCambiarEstado().addActionListener(e -> {
+            if (solicitudSeleccionada == null || actual == null) {
+                return;
+            }
+            String siguiente = "Pendiente".equals(solicitudSeleccionada.estado) ? "Recibida" : "Atendida";
+            try {
+                servicio.cambiarEstado(actual, solicitudSeleccionada, siguiente);
+                mostrarDetalle(solicitudSeleccionada);
+            } catch (Exception ex) {
+                ventana.mostrarError(ex.getMessage());
+            }
+        });
+
+        vistaDetalle.getBotonVolver().addActionListener(e -> irASolicitudes());
+    }
+
+    // ===================== NAVEGACIÓN Y APOYO =====================
+
+    private void irALogin() {
+        vistaLogin.limpiarCampos();
+        ventana.mostrarVista(VISTA_LOGIN);
+    }
+
+    private void irARegistro() {
+        vistaRegistro.limpiarCampos();
+        ventana.mostrarVista(VISTA_REGISTRO);
+    }
+
+    private void irAInicio() {
+        vistaInicio.actualizarUsuario(actual);
+        ventana.mostrarVista(VISTA_INICIO);
+    }
+
+    private void irASolicitudes() {
+        List<Solicitud> visibles = servicio.visibles(actual);
+        vistaSolicitudes.cargarSolicitudes(visibles);
+        ventana.mostrarVista(VISTA_SOLICITUDES);
+    }
+
+    private void mostrarDetalle(Solicitud solicitud) {
+        solicitudSeleccionada = solicitud;
+        List<Evento> eventos = servicio.historial(actual, solicitud);
+        boolean esCuidador = "Cuidador".equals(actual.rol);
+        vistaDetalle.mostrarDetalle(solicitud, eventos, esCuidador);
+        ventana.mostrarVista(VISTA_DETALLE);
     }
 }
