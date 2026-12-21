@@ -10,7 +10,6 @@ import cl.alltogether.vista.VistaRegistro;
 import java.util.Arrays;
 import java.util.function.Consumer;
 
-//gestion de las acciones relacionadas, registro, inicio de sesión y vinculación de usuarios.
 public class ControladorUsuario {
 
     private final Servicio servicio;
@@ -23,6 +22,8 @@ public class ControladorUsuario {
     private final Consumer<Usuario> alIniciarSesion;
     private final Runnable irALogin;
     private final Runnable irARegistro;
+
+    private Usuario usuarioActual;
 
     public ControladorUsuario(
             Servicio servicio,
@@ -44,7 +45,6 @@ public class ControladorUsuario {
         this.irARegistro = irARegistro;
     }
 
-    //botones relacionados con usuarios
     public void configurarEventos() {
 
         // Inicio de sesión
@@ -96,8 +96,9 @@ public class ControladorUsuario {
                 );
 
                 String mensaje = "Cuenta creada. "
-                        + ("Cuidador".equals(usuario.rol)
-                        ? "Tu código de vinculación es: " + usuario.codigoVinculacion
+                        + ("Cuidador".equals(usuario.getRol())
+                        ? "Tu código de vinculación es: "
+                        + usuario.getCodigoVinculacion()
                         : "Ya puedes iniciar sesión.");
 
                 ventana.mostrarMensaje(mensaje);
@@ -148,9 +149,6 @@ public class ControladorUsuario {
         });
     }
 
-    private Usuario usuarioActual;
-
-    //Actualiza el usuario
     public void establecerUsuarioActual(Usuario usuario) {
         this.usuarioActual = usuario;
     }

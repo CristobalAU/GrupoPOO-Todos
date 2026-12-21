@@ -1,3 +1,4 @@
+
 package cl.alltogether.controlador;
 
 import cl.alltogether.modelo.Evento;
@@ -35,8 +36,8 @@ public class ControladorSolicitud {
             VistaDetalleSolicitud vistaDetalle,
             Supplier<Usuario> obtenerUsuarioActual,
             Runnable irAInicio,
-            Runnable irASolicitudes) {
-
+            Runnable irASolicitudes
+    ) {
         this.servicio = servicio;
         this.ventana = ventana;
         this.vistaNuevaSolicitud = vistaNuevaSolicitud;
@@ -78,7 +79,9 @@ public class ControladorSolicitud {
             }
         });
 
-        vistaNuevaSolicitud.getBotonVolver().addActionListener(e -> irAInicio.run());
+        vistaNuevaSolicitud.getBotonVolver().addActionListener(
+                e -> irAInicio.run()
+        );
     }
 
     private void configurarListadoSolicitudes() {
@@ -94,7 +97,9 @@ public class ControladorSolicitud {
             mostrarDetalle(seleccionada);
         });
 
-        vistaSolicitudes.getBotonVolver().addActionListener(e -> irAInicio.run());
+        vistaSolicitudes.getBotonVolver().addActionListener(
+                e -> irAInicio.run()
+        );
     }
 
     private void configurarDetalleSolicitud() {
@@ -105,12 +110,18 @@ public class ControladorSolicitud {
                 return;
             }
 
-            String siguiente = "Pendiente".equals(solicitudSeleccionada.estado)
-                    ? "Recibida"
-                    : "Atendida";
+            String siguiente =
+                    "Pendiente".equals(solicitudSeleccionada.getEstado())
+                            ? "Recibida"
+                            : "Atendida";
 
             try {
-                servicio.cambiarEstado(actual, solicitudSeleccionada, siguiente);
+                servicio.cambiarEstado(
+                        actual,
+                        solicitudSeleccionada,
+                        siguiente
+                );
+
                 mostrarDetalle(solicitudSeleccionada);
 
             } catch (Exception ex) {
@@ -118,7 +129,9 @@ public class ControladorSolicitud {
             }
         });
 
-        vistaDetalle.getBotonVolver().addActionListener(e -> irASolicitudes.run());
+        vistaDetalle.getBotonVolver().addActionListener(
+                e -> irASolicitudes.run()
+        );
     }
 
     private void mostrarDetalle(Solicitud solicitud) {
@@ -131,9 +144,15 @@ public class ControladorSolicitud {
         solicitudSeleccionada = solicitud;
 
         List<Evento> eventos = servicio.historial(actual, solicitud);
-        boolean esCuidador = "Cuidador".equals(actual.rol);
 
-        vistaDetalle.mostrarDetalle(solicitud, eventos, esCuidador);
+        boolean esCuidador = "Cuidador".equals(actual.getRol());
+
+        vistaDetalle.mostrarDetalle(
+                solicitud,
+                eventos,
+                esCuidador
+        );
+
         ventana.mostrarVista("DETALLE");
     }
 
@@ -146,6 +165,7 @@ public class ControladorSolicitud {
 
         try {
             List<Solicitud> visibles = servicio.visibles(actual);
+
             vistaSolicitudes.cargarSolicitudes(visibles);
             ventana.mostrarVista("SOLICITUDES");
 

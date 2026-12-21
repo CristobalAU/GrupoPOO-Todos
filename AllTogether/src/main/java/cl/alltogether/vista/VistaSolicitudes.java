@@ -7,9 +7,6 @@ import javax.swing.table.DefaultTableModel;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Vista que muestra el listado de solicitudes visibles para el usuario en una tabla.
- */
 public class VistaSolicitudes extends VistaBase {
 
     private final DefaultTableModel modeloTabla;
@@ -18,14 +15,13 @@ public class VistaSolicitudes extends VistaBase {
     private final JButton botonVolver;
     private List<Solicitud> listaActual = new ArrayList<>();
 
-    /**
-     * Construye la tabla de solicitudes y sus botones de navegación.
-     */
     public VistaSolicitudes() {
         add(crearTitulo("Solicitudes"));
         add(Box.createVerticalStrut(18));
 
-        modeloTabla = new DefaultTableModel(new String[]{"ID", "Tipo", "Prioridad", "Estado", "Fecha"}, 0) {
+        modeloTabla = new DefaultTableModel(
+                new String[]{"ID", "Tipo", "Prioridad", "Estado", "Fecha"}, 0
+        ) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -34,7 +30,9 @@ public class VistaSolicitudes extends VistaBase {
 
         tablaSolicitudes = new JTable(modeloTabla);
         tablaSolicitudes.setRowHeight(27);
-        tablaSolicitudes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tablaSolicitudes.setSelectionMode(
+                ListSelectionModel.SINGLE_SELECTION
+        );
 
         add(new JScrollPane(tablaSolicitudes));
         add(Box.createVerticalStrut(10));
@@ -47,33 +45,37 @@ public class VistaSolicitudes extends VistaBase {
         add(botonVolver);
     }
 
-    /**
-     * Carga o refresca las solicitudes mostradas en la tabla.
-     *
-     * @param lista lista de solicitudes visibles para el usuario
-     */
     public void cargarSolicitudes(List<Solicitud> lista) {
-        listaActual = lista == null ? new ArrayList<>() : new ArrayList<>(lista);
+        listaActual = lista == null
+                ? new ArrayList<>()
+                : new ArrayList<>(lista);
+
         modeloTabla.setRowCount(0);
+
         for (Solicitud s : listaActual) {
-            modeloTabla.addRow(new Object[]{s.id, s.tipo, s.prioridad, s.estado, s.creada});
+            modeloTabla.addRow(new Object[]{
+                    s.getId(),
+                    s.getTipo(),
+                    s.getPrioridad(),
+                    s.getEstado(),
+                    s.getCreada()
+            });
         }
     }
 
-    /**
-     * Retorna la solicitud seleccionada en la tabla, o {@code null} si no hay selección.
-     *
-     * @return solicitud seleccionada o {@code null}
-     */
     public Solicitud obtenerSolicitudSeleccionada() {
         int fila = tablaSolicitudes.getSelectedRow();
+
         if (fila < 0) {
             return null;
         }
+
         int indiceModelo = tablaSolicitudes.convertRowIndexToModel(fila);
+
         if (indiceModelo < 0 || indiceModelo >= listaActual.size()) {
             return null;
         }
+
         return listaActual.get(indiceModelo);
     }
 

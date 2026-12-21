@@ -7,9 +7,6 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.List;
 
-/**
- * Vista que muestra el detalle de una solicitud, su historial de eventos y el control de cambio de estado.
- */
 public class VistaDetalleSolicitud extends VistaBase {
 
     private final JLabel labelTitulo;
@@ -19,9 +16,6 @@ public class VistaDetalleSolicitud extends VistaBase {
     private final JButton botonVolver;
     private final Component separadorEstado;
 
-    /**
-     * Construye los paneles de detalle, historial y acciones disponibles.
-     */
     public VistaDetalleSolicitud() {
         labelTitulo = crearTitulo("Solicitud");
         add(labelTitulo);
@@ -48,40 +42,50 @@ public class VistaDetalleSolicitud extends VistaBase {
         add(botonVolver);
     }
 
-    /**
-     * Carga los datos de la solicitud, su historial y configura el botón de cambio de estado según el rol.
-     *
-     * @param solicitud solicitud a visualizar
-     * @param eventos lista de eventos del historial
-     * @param esCuidador {@code true} si el usuario en sesión tiene rol Cuidador
-     */
-    public void mostrarDetalle(Solicitud solicitud, List<Evento> eventos, boolean esCuidador) {
+    public void mostrarDetalle(
+            Solicitud solicitud,
+            List<Evento> eventos,
+            boolean esCuidador
+    ) {
         if (solicitud == null) {
             return;
         }
-        labelTitulo.setText("Solicitud #" + solicitud.id);
+
+        labelTitulo.setText("Solicitud #" + solicitud.getId());
+
         areaInfo.setText(
-                "Tipo: " + solicitud.tipo
-                        + "\nDescripción: " + solicitud.descripcion
-                        + "\nPrioridad: " + solicitud.prioridad
-                        + "\nEstado: " + solicitud.estado
-                        + "\nCreada: " + solicitud.creada
-                        + "\nÚltima actualización: " + solicitud.actualizada
+                "Tipo: " + solicitud.getTipo()
+                        + "\nDescripción: " + solicitud.getDescripcion()
+                        + "\nPrioridad: " + solicitud.getPrioridad()
+                        + "\nEstado: " + solicitud.getEstado()
+                        + "\nCreada: " + solicitud.getCreada()
+                        + "\nÚltima actualización: " + solicitud.getActualizada()
         );
 
         StringBuilder historialTexto = new StringBuilder("HISTORIAL\n");
+
         if (eventos != null) {
             for (Evento e : eventos) {
-                historialTexto.append(e.fecha).append(" - ").append(e.accion).append("\n");
+                historialTexto.append(e.getFecha())
+                        .append(" - ")
+                        .append(e.getAccion())
+                        .append("\n");
             }
         }
+
         areaHistorial.setText(historialTexto.toString());
 
-        boolean puedeCambiar = esCuidador && !"Atendida".equals(solicitud.estado);
+        boolean puedeCambiar = esCuidador
+                && !"Atendida".equals(solicitud.getEstado());
+
         if (puedeCambiar) {
-            String siguiente = "Pendiente".equals(solicitud.estado) ? "Recibida" : "Atendida";
+            String siguiente = "Pendiente".equals(solicitud.getEstado())
+                    ? "Recibida"
+                    : "Atendida";
+
             botonCambiarEstado.setText("Marcar como " + siguiente);
         }
+
         botonCambiarEstado.setVisible(puedeCambiar);
         separadorEstado.setVisible(puedeCambiar);
 

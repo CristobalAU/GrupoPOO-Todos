@@ -5,9 +5,6 @@ import cl.alltogether.modelo.Usuario;
 import javax.swing.*;
 import java.awt.*;
 
-/**
- * Vista principal del usuario autenticado, adaptada dinámicamente según su rol.
- */
 public class VistaInicioUsuario extends VistaBase {
 
     private final JLabel labelTitulo;
@@ -20,9 +17,6 @@ public class VistaInicioUsuario extends VistaBase {
     private final Component separadorFamiliar;
     private final Component separadorCuidador;
 
-    /**
-     * Construye los controles del menú principal de usuario.
-     */
     public VistaInicioUsuario() {
         labelTitulo = crearTitulo("Hola");
         add(labelTitulo);
@@ -56,24 +50,24 @@ public class VistaInicioUsuario extends VistaBase {
         add(botonCerrarSesion);
     }
 
-    /**
-     * Actualiza la información y controles visibles según el usuario en sesión.
-     *
-     * @param usuario usuario autenticado actualmente
-     */
     public void actualizarUsuario(Usuario usuario) {
         if (usuario == null) {
             return;
         }
-        labelTitulo.setText("Hola, " + usuario.nombre);
-        labelRol.setText("Rol: " + usuario.rol);
 
-        boolean esFamiliar = "Familiar".equals(usuario.rol);
+        labelTitulo.setText("Hola, " + usuario.getNombre());
+        labelRol.setText("Rol: " + usuario.getRol());
+
+        boolean esFamiliar = "Familiar".equals(usuario.getRol());
+
         botonVincular.setVisible(esFamiliar);
         separadorFamiliar.setVisible(esFamiliar);
         botonCrearSolicitud.setVisible(esFamiliar);
 
-        labelCodigo.setText("Tu código para familiares: " + usuario.codigoVinculacion);
+        labelCodigo.setText(
+                "Tu código para familiares: " + usuario.getCodigoVinculacion()
+        );
+
         labelCodigo.setVisible(!esFamiliar);
         separadorCuidador.setVisible(!esFamiliar);
 
