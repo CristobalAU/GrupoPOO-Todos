@@ -1,5 +1,6 @@
 package cl.alltogether;
 
+import cl.alltogether.controlador.ControladorUsuario;
 import cl.alltogether.controlador.ControladorSolicitud;
 import cl.alltogether.controlador.ControladorVentanas;
 import cl.alltogether.modelo.Usuario;
@@ -8,7 +9,6 @@ import cl.alltogether.servicio.Servicio;
 import cl.alltogether.vista.*;
 
 import javax.swing.*;
-import java.util.Arrays;
 
 public class Main {
 
@@ -25,6 +25,7 @@ public class Main {
 
     private Usuario actual;
 
+    private ControladorUsuario controladorUsuario;
     private ControladorSolicitud controladorSolicitud;
     private ControladorVentanas controladorVentanas;
 
@@ -45,6 +46,7 @@ public class Main {
 
     private void iniciar() {
 
+        // Controlador de ventanas
         controladorVentanas = new ControladorVentanas(
                 ventana,
                 vistaBienvenida,
@@ -58,6 +60,25 @@ public class Main {
 
         controladorVentanas.registrarVistas();
 
+        // Controlador de usuarios
+        controladorUsuario = new ControladorUsuario(
+                servicio,
+                ventana,
+                vistaLogin,
+                vistaRegistro,
+                vistaInicio,
+                usuario -> {
+                    actual = usuario;
+                    controladorUsuario.establecerUsuarioActual(usuario);
+                    irAInicio();
+                },
+                this::irALogin,
+                this::irARegistro
+        );
+
+        controladorUsuario.configurarEventos();
+
+        // Controlador de solicitudes
         controladorSolicitud = new ControladorSolicitud(
                 servicio,
                 ventana,
@@ -71,9 +92,8 @@ public class Main {
 
         controladorSolicitud.configurarEventos();
 
+        // Eventos generales
         configurarEventosBienvenida();
-        configurarEventosLogin();
-        configurarEventosRegistro();
         configurarEventosInicio();
 
         controladorVentanas.mostrarBienvenida();
@@ -92,103 +112,9 @@ public class Main {
         );
     }
 
-    // ===================== LOGIN =====================
-
-    private void configurarEventosLogin() {
-        vistaLogin.getBotonIngresar().addActionListener(e -> {
-            char[] clave = vistaLogin.getClave();
-
-            try {
-                actual = servicio.entrar(
-                        vistaLogin.getCorreo(),
-                        clave
-                );
-
-                vistaLogin.limpiarCampos();
-                irAInicio();
-
-            } catch (Exception ex) {
-                ventana.mostrarError(ex.getMessage());
-
-            } finally {
-                Arrays.fill(clave, '\0');
-            }
-        });
-
-        vistaLogin.getBotonIrARegistro().addActionListener(
-                e -> irARegistro()
-        );
-
-        vistaLogin.getBotonVolver().addActionListener(
-                e -> controladorVentanas.mostrarBienvenida()
-        );
-    }
-
-    // ===================== REGISTRO =====================
-
-    private void configurarEventosRegistro() {
-        vistaRegistro.getBotonCrearCuenta().addActionListener(e -> {
-            char[] clave = vistaRegistro.getClave();
-            char[] confirmar = vistaRegistro.getConfirmarClave();
-
-            try {
-                if (!Arrays.equals(clave, confirmar)) {
-                    throw new IllegalArgumentException(
-                            "Las contraseñas no coinciden."
-                    );
-                }
-
-                Usuario u = servicio.registrar(
-                        vistaRegistro.getNombre(),
-                        vistaRegistro.getCorreo(),
-                        clave,
-                        vistaRegistro.getRolSeleccionado()
-                );
-
-                String mensaje = "Cuenta creada. "
-                        + ("Cuidador".equals(u.rol)
-                        ? "Tu código de vinculación es: " + u.codigoVinculacion
-                        : "Ya puedes iniciar sesión.");
-
-                ventana.mostrarMensaje(mensaje);
-                vistaRegistro.limpiarCampos();
-                irALogin();
-
-            } catch (Exception ex) {
-                ventana.mostrarError(ex.getMessage());
-
-            } finally {
-                Arrays.fill(clave, '\0');
-                Arrays.fill(confirmar, '\0');
-            }
-        });
-
-        vistaRegistro.getBotonVolver().addActionListener(e -> {
-            vistaRegistro.limpiarCampos();
-            controladorVentanas.mostrarBienvenida();
-        });
-    }
-
     // ===================== INICIO USUARIO =====================
 
     private void configurarEventosInicio() {
-        vistaInicio.getBotonVincular().addActionListener(e -> {
-            String codigo = ventana.pedirEntrada(
-                    "Introduce el código de 6 dígitos del cuidador:"
-            );
-
-            if (codigo == null) {
-                return;
-            }
-
-            try {
-                servicio.vincular(actual, codigo);
-                ventana.mostrarMensaje("Cuidador vinculado.");
-
-            } catch (Exception ex) {
-                ventana.mostrarError(ex.getMessage());
-            }
-        });
 
         vistaInicio.getBotonCrearSolicitud().addActionListener(
                 e -> controladorVentanas.irANuevaSolicitud()
@@ -200,6 +126,7 @@ public class Main {
 
         vistaInicio.getBotonCerrarSesion().addActionListener(e -> {
             actual = null;
+            controladorUsuario.establecerUsuarioActual(null);
             controladorVentanas.mostrarBienvenida();
         });
     }
