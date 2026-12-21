@@ -1,0 +1,13 @@
+[
+  {
+    "id": 1,
+    "familiarId": 4,
+    "cuidadorId": 3,
+    "tipo": "Compras",
+    "descripcion": "compras",
+    "prioridad": "Baja",
+    "estado": "Recibida",
+    "creada": "2026-12-21 00:47",
+    "actualizada": "2026-12-21 00:48"
+  }
+]

@@ -1,0 +1,36 @@
+[
+  {
+    "id": 1,
+    "nombre": "j.valencia04@ufromail.cl",
+    "correo": "j.valencia04@ufromail.cl",
+    "claveHash": "EtKszc3OlwwxhZpH6BKg049gJkHM5ORRKoDkdqoMd+0\u003d",
+    "sal": "kGijmsoaG6BSbtVIRnRASA\u003d\u003d",
+    "rol": "Familiar"
+  },
+  {
+    "id": 2,
+    "nombre": "hola@gmail.com",
+    "correo": "hola@gmail.com",
+    "claveHash": "h2t9AlCLMfAoceyeyy1kFPBXKNi7cfMsK2XcjrxSUyQ\u003d",
+    "sal": "zdwEiXNPDvJZt7KzhqbH4w\u003d\u003d",
+    "rol": "Familiar"
+  },
+  {
+    "id": 3,
+    "nombre": "cuidador@gmail.com",
+    "correo": "cuidador@gmail.com",
+    "claveHash": "c7xvwtXiUc7n8nZDQ2sKFI4lEhCx+nEtmIfzrHorXmM\u003d",
+    "sal": "f8o03jhQdKEkguj9Lm3SmA\u003d\u003d",
+    "rol": "Cuidador",
+    "codigoVinculacion": "718627"
+  },
+  {
+    "id": 4,
+    "nombre": "familiar@gmail.com",
+    "correo": "familiar@gmail.com",
+    "claveHash": "fV9qRnEyD4YK/lIrBmm9Vk39pyVVXsjnb3vg0r64Co4\u003d",
+    "sal": "gapbyKiAOPdtlIQnnlcpWw\u003d\u003d",
+    "rol": "Familiar",
+    "cuidadorId": 3
+  }
+]
