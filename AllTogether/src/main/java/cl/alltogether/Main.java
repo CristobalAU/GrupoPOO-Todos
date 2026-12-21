@@ -1,6 +1,7 @@
 package cl.alltogether;
 
 import cl.alltogether.controlador.ControladorSolicitud;
+import cl.alltogether.controlador.ControladorVentanas;
 import cl.alltogether.modelo.Usuario;
 import cl.alltogether.repositorio.Repositorio;
 import cl.alltogether.servicio.Servicio;
@@ -10,12 +11,6 @@ import javax.swing.*;
 import java.util.Arrays;
 
 public class Main {
-
-    private static final String VISTA_BIENVENIDA = "BIENVENIDA";
-    private static final String VISTA_LOGIN = "LOGIN";
-    private static final String VISTA_REGISTRO = "REGISTRO";
-    private static final String VISTA_INICIO = "INICIO";
-    private static final String VISTA_NUEVA_SOLICITUD = "NUEVA_SOLICITUD";
 
     private final Servicio servicio = new Servicio(new Repositorio());
     private final VentanaPrincipal ventana = new VentanaPrincipal();
@@ -31,6 +26,7 @@ public class Main {
     private Usuario actual;
 
     private ControladorSolicitud controladorSolicitud;
+    private ControladorVentanas controladorVentanas;
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
@@ -48,7 +44,19 @@ public class Main {
     }
 
     private void iniciar() {
-        registrarVistas();
+
+        controladorVentanas = new ControladorVentanas(
+                ventana,
+                vistaBienvenida,
+                vistaLogin,
+                vistaRegistro,
+                vistaInicio,
+                vistaNuevaSolicitud,
+                vistaSolicitudes,
+                vistaDetalle
+        );
+
+        controladorVentanas.registrarVistas();
 
         controladorSolicitud = new ControladorSolicitud(
                 servicio,
@@ -68,25 +76,20 @@ public class Main {
         configurarEventosRegistro();
         configurarEventosInicio();
 
-        ventana.mostrarVista(VISTA_BIENVENIDA);
-        ventana.mostrarVentana();
-    }
-
-    private void registrarVistas() {
-        ventana.agregarVista(VISTA_BIENVENIDA, vistaBienvenida);
-        ventana.agregarVista(VISTA_LOGIN, vistaLogin);
-        ventana.agregarVista(VISTA_REGISTRO, vistaRegistro);
-        ventana.agregarVista(VISTA_INICIO, vistaInicio);
-        ventana.agregarVista(VISTA_NUEVA_SOLICITUD, vistaNuevaSolicitud);
-        ventana.agregarVista("SOLICITUDES", vistaSolicitudes);
-        ventana.agregarVista("DETALLE", vistaDetalle);
+        controladorVentanas.mostrarBienvenida();
+        controladorVentanas.mostrarVentana();
     }
 
     // ===================== BIENVENIDA =====================
 
     private void configurarEventosBienvenida() {
-        vistaBienvenida.getBotonLogin().addActionListener(e -> irALogin());
-        vistaBienvenida.getBotonRegistro().addActionListener(e -> irARegistro());
+        vistaBienvenida.getBotonLogin().addActionListener(
+                e -> irALogin()
+        );
+
+        vistaBienvenida.getBotonRegistro().addActionListener(
+                e -> irARegistro()
+        );
     }
 
     // ===================== LOGIN =====================
@@ -96,7 +99,11 @@ public class Main {
             char[] clave = vistaLogin.getClave();
 
             try {
-                actual = servicio.entrar(vistaLogin.getCorreo(), clave);
+                actual = servicio.entrar(
+                        vistaLogin.getCorreo(),
+                        clave
+                );
+
                 vistaLogin.limpiarCampos();
                 irAInicio();
 
@@ -108,9 +115,12 @@ public class Main {
             }
         });
 
-        vistaLogin.getBotonIrARegistro().addActionListener(e -> irARegistro());
+        vistaLogin.getBotonIrARegistro().addActionListener(
+                e -> irARegistro()
+        );
+
         vistaLogin.getBotonVolver().addActionListener(
-                e -> ventana.mostrarVista(VISTA_BIENVENIDA)
+                e -> controladorVentanas.mostrarBienvenida()
         );
     }
 
@@ -155,7 +165,7 @@ public class Main {
 
         vistaRegistro.getBotonVolver().addActionListener(e -> {
             vistaRegistro.limpiarCampos();
-            ventana.mostrarVista(VISTA_BIENVENIDA);
+            controladorVentanas.mostrarBienvenida();
         });
     }
 
@@ -180,10 +190,9 @@ public class Main {
             }
         });
 
-        vistaInicio.getBotonCrearSolicitud().addActionListener(e -> {
-            vistaNuevaSolicitud.limpiarCampos();
-            ventana.mostrarVista(VISTA_NUEVA_SOLICITUD);
-        });
+        vistaInicio.getBotonCrearSolicitud().addActionListener(
+                e -> controladorVentanas.irANuevaSolicitud()
+        );
 
         vistaInicio.getBotonVerSolicitudes().addActionListener(
                 e -> irASolicitudes()
@@ -191,25 +200,22 @@ public class Main {
 
         vistaInicio.getBotonCerrarSesion().addActionListener(e -> {
             actual = null;
-            ventana.mostrarVista(VISTA_BIENVENIDA);
+            controladorVentanas.mostrarBienvenida();
         });
     }
 
     // ===================== NAVEGACIÓN =====================
 
     private void irALogin() {
-        vistaLogin.limpiarCampos();
-        ventana.mostrarVista(VISTA_LOGIN);
+        controladorVentanas.irALogin();
     }
 
     private void irARegistro() {
-        vistaRegistro.limpiarCampos();
-        ventana.mostrarVista(VISTA_REGISTRO);
+        controladorVentanas.irARegistro();
     }
 
     private void irAInicio() {
-        vistaInicio.actualizarUsuario(actual);
-        ventana.mostrarVista(VISTA_INICIO);
+        controladorVentanas.irAInicio(actual);
     }
 
     private void irASolicitudes() {
